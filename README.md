@@ -1,76 +1,167 @@
-# Financial Sentiment Analysis Using Classical and Transformer Models
+# Financial Sentiment Analysis
 
-## Project Overview
+A natural-language-processing project that classifies financial news headlines as **positive**, **neutral**, or **negative** and compares classical machine-learning models with transformer-based approaches.
 
-This project focuses on performing sentiment analysis of **financial news headlines** using various **machine learning models** and **transformer-based models**. The primary goal is to evaluate the effectiveness of both traditional models (Logistic Regression, SVM, and Random Forest) and deep learning models (**BERT** and **FinBERT**) for sentiment classification.
+The repository includes a financial-news dataset, an end-to-end Jupyter notebook, a project proposal, and a presentation poster.
 
-We aim to compare the performance of these models on a publicly available **financial news dataset** sourced from **Kaggle**, which includes headlines labeled with sentiment categories (positive, neutral, and negative).
+## Project overview
+
+Financial headlines often express sentiment through domain-specific language. This project explores how different NLP approaches perform on short financial news headlines, comparing TF-IDF-based classical classifiers with BERT-family transformer models.
+
+### Research questions
+
+- How well do classical machine-learning models classify financial headline sentiment?
+- Do transformer-based approaches improve performance on this dataset?
+- How do the models compare across accuracy, macro precision, macro recall, and macro F1-score?
 
 ## Dataset
 
-The dataset used in this project is sourced from **Kaggle's Financial News Dataset**, which contains thousands of financial news headlines. The headlines are pre-labeled with sentiment categories, making it ideal for supervised learning tasks like sentiment classification.
+The repository includes `Dataset/all-data.csv`.
 
-### Sentiment Labels:
-- **Positive** → 2
-- **Neutral** → 1
-- **Negative** → 0
+The notebook loads the CSV as two columns: sentiment label and news headline. The observed dataset contains **4,846 labelled headlines**:
 
-### Features:
-- **News Headline Text** (input feature for sentiment classification)
+| Sentiment | Number of examples |
+|---|---:|
+| Neutral | 2,879 |
+| Positive | 1,363 |
+| Negative | 604 |
+| **Total** | **4,846** |
 
-## Models Used
+The notebook uses a 70/30 train-test split with `random_state=42`. The classical-model workflow uses TF-IDF features with a maximum of 5,000 features. The label mapping is negative = 0, neutral = 1, positive = 2.
 
-### 1. **Logistic Regression**
-   - A classical machine learning algorithm used for sentiment classification.
-   - Text is converted into numerical features using **TF-IDF**.
+Please check the dataset's original source and licence before redistributing it separately from this repository.
 
-### 2. **SVM (Support Vector Machine)**
-   - A supervised machine learning model used for binary and multi-class classification tasks.
-   - Text is converted into numerical features using **TF-IDF**.
+## Models and methods
 
-### 3. **Random Forest**
-   - An ensemble learning method that combines multiple decision trees to improve classification accuracy.
-   - Text is converted into numerical features using **TF-IDF**.
+### Classical machine-learning models
 
-### 4. **BERT (Fine-tuned)**
-   - A pre-trained transformer model fine-tuned on the **financial news dataset**.
-   - Direct sentiment inference is performed from raw text, with the model adapted to understand the context of financial headlines.
+- **Logistic Regression** — TF-IDF features with grid search over regularisation and solver settings.
+- **Support Vector Machine (SVM)** — TF-IDF features with grid search over kernel and regularisation settings.
+- **Random Forest** — TF-IDF features with grid search over tree and feature-selection settings.
 
-### 5. **FinBERT**
-   - A variant of **BERT** fine-tuned specifically for financial text.
-   - Direct sentiment inference is performed from raw text, optimized for financial data.
+### Transformer-based approaches
 
-## Project Structure
+- **BERT** — `bert-base-uncased` fine-tuned for three-class sequence classification.
+- **FinBERT** — `ProsusAI/finbert` used through a sentiment-analysis pipeline.
 
-- `data/`: Contains the raw dataset (financial news headlines).
-- `notebooks/`: Jupyter notebooks for data preprocessing, model training, and evaluation.
-- `models/`: Python scripts for implementing and training each model.
-- `results/`: Evaluation metrics, comparison tables, and graphs.
-- `README.md`: Project overview and instructions.
+The notebook contains the implementation and evaluation workflow. The reported figures below are the saved notebook outputs, not a fresh rerun.
 
-## Evaluation Metrics
+## Results recorded in the notebook
 
-The performance of each model is evaluated using the following metrics:
-- **Accuracy**
-- **Precision**
-- **Recall**
-- **F1-Score**
-- **Confusion Matrix**
+The following scores are taken from the notebook's saved evaluation outputs. Precision, recall and F1-score are macro-averaged.
 
-## Model Training and Evaluation
+| Model | Accuracy | Macro precision | Macro recall | Macro F1 |
+|---|---:|---:|---:|---:|
+| Logistic Regression | 0.7600 | 0.7247 | 0.7170 | 0.7207 |
+| SVM | 0.7586 | 0.7100 | 0.7249 | 0.7166 |
+| Random Forest | 0.7428 | 0.7193 | 0.6473 | 0.6695 |
+| Fine-tuned BERT | 0.8487 | 0.8238 | 0.8462 | 0.8343 |
+| FinBERT | 0.8989 | 0.8744 | 0.9127 | 0.8916 |
 
-1. Preprocess the dataset (convert text to lowercase, remove punctuation, URLs, and expand financial terms).
-2. Train each model using the preprocessed data:
-   - **Logistic Regression**, **SVM**, and **Random Forest** use **TF-IDF** for feature extraction.
-   - **BERT (Fine-tuned)** and **FinBERT** perform direct inference from raw text.
-3. Compare the models based on **Accuracy**, **Precision**, **Recall**, **F1-Score**, and **Confusion Matrix**.
+**Best recorded macro F1-score:** FinBERT (0.8916) in the saved notebook run.
 
-## Results
+These values should be treated as the notebook's recorded experiment results. For a rigorous comparison, rerun all models using the same fixed train/validation/test protocol and document model-specific preprocessing, checkpoint details, and inference settings. In particular, FinBERT is used as a pretrained pipeline in this notebook, whereas BERT is fine-tuned on the training data.
 
-The performance of each model is compared to assess the effectiveness of **transformer models** (like **FinBERT**) vs **classical machine learning models** (like **Logistic Regression**, **SVM**, and **Random Forest**). Results are displayed in **tables** and **graphs**.
+## Visualisations and analysis
 
-## Future Work
+The notebook includes:
 
-- Further tuning of **BERT** and **FinBERT** models on domain-specific financial data.
-- Investigating ensemble learning approaches to combine the strengths of classical models and transformers.
+- Class distribution inspection
+- Text preprocessing and financial-term normalisation
+- Model training and hyperparameter search for classical baselines
+- Confusion matrices
+- A model-performance comparison chart
+- A written discussion of the results
 
+Open the notebook: [`notebook/Financial_Sentiment_Analysis.ipynb`](notebook/Financial_Sentiment_Analysis.ipynb).
+
+## Repository structure
+
+```text
+Financial-Sentiment-Analysis/
+├── Dataset/
+│   └── all-data.csv
+├── notebook/
+│   └── Financial_Sentiment_Analysis.ipynb
+├── Project_Proposal_Template.pdf
+├── poster_nlp.pdf
+├── Github link
+└── README.md
+```
+
+## Getting started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Tonmoy60/Financial-Sentiment-Analysis.git
+cd Financial-Sentiment-Analysis
+```
+
+### 2. Create and activate a virtual environment
+
+**Windows (PowerShell):**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux:**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+PyTorch installation can depend on your operating system and whether you plan to use a CUDA-enabled GPU. If the default installation does not match your hardware, follow the official [PyTorch installation selector](https://pytorch.org/get-started/locally/).
+
+### 4. Run the notebook
+
+Start Jupyter:
+
+```bash
+jupyter notebook
+```
+
+Open `notebook/Financial_Sentiment_Analysis.ipynb` and run the cells in order.
+
+**Important reproducibility note:** The original notebook contains a machine-specific absolute dataset path in one cell. Before running it on another computer, change that path to the repository-relative path:
+
+```python
+df = pd.read_csv(
+    "Dataset/all-data.csv",
+    names=["Sentiment", "News Headline"],
+    encoding="ISO-8859-1"
+)
+```
+
+The notebook also includes installation commands and saved outputs from its original environment. Use the repository's `requirements.txt` for a clean environment rather than relying on those machine-specific installation cells.
+
+## Limitations and next steps
+
+- Use a single documented split and evaluation protocol for every model comparison.
+- Add per-class precision, recall and F1-score to show performance on the under-represented negative class.
+- Record the exact preprocessing and checkpoint configuration for each transformer.
+- Remove machine-specific paths and environment-specific notebook output before presenting a clean reproducible run.
+- Consider repeated runs or cross-validation for a more robust estimate of performance.
+- Add a small prediction example showing how a new headline is classified.
+
+## Project materials
+
+- [Research notebook](notebook/Financial_Sentiment_Analysis.ipynb)
+- [Project proposal](Project_Proposal_Template.pdf)
+- [NLP poster](poster_nlp.pdf)
+
+## Author
+
+**Md Azim Khan** — [GitHub profile](https://github.com/Tonmoy60)
+
+This repository is part of my machine-learning and NLP project portfolio.

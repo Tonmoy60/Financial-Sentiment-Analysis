@@ -1,54 +1,58 @@
 # Financial Sentiment Analysis
 
-A natural-language-processing project that classifies financial news headlines as **positive**, **neutral**, or **negative** and compares classical machine-learning models with transformer-based approaches.
-
-The repository includes a financial-news dataset, an end-to-end Jupyter notebook, a project proposal, and a presentation poster.
+An NLP project that classifies financial news headlines into **negative**, **neutral**, and **positive** sentiment. It compares TF-IDF-based classical machine-learning models with transformer-based approaches, including BERT and FinBERT.
 
 ## Project overview
 
-Financial headlines often express sentiment through domain-specific language. This project explores how different NLP approaches perform on short financial news headlines, comparing TF-IDF-based classical classifiers with BERT-family transformer models.
+Financial language is domain-specific: words about earnings, forecasts, margins, acquisitions, and market performance can carry meanings that differ from everyday language. This project explores how different modelling approaches classify short financial news headlines.
 
-### Research questions
+**Research questions**
 
-- How well do classical machine-learning models classify financial headline sentiment?
-- Do transformer-based approaches improve performance on this dataset?
-- How do the models compare across accuracy, macro precision, macro recall, and macro F1-score?
+- How well do classical ML models classify sentiment in financial headlines?
+- Do transformer-based approaches improve on TF-IDF baselines?
+- How do the models compare using accuracy and macro-averaged precision, recall, and F1-score?
 
 ## Dataset
 
-The repository includes `Dataset/all-data.csv`.
+The repository includes `Dataset/all-data.csv`, containing **4,846 labelled headlines** from the Financial PhraseBank-style Kaggle financial news dataset.
 
-The notebook loads the CSV as two columns: sentiment label and news headline. The observed dataset contains **4,846 labelled headlines**:
+| Sentiment | Examples | Share |
+|---|---:|---:|
+| Neutral | 2,879 | 59.4% |
+| Positive | 1,363 | 28.1% |
+| Negative | 604 | 12.5% |
+| **Total** | **4,846** | **100%** |
 
-| Sentiment | Number of examples |
-|---|---:|
-| Neutral | 2,879 |
-| Positive | 1,363 |
-| Negative | 604 |
-| **Total** | **4,846** |
+The notebook loads the file as two columns: sentiment and headline. Labels are encoded as negative = 0, neutral = 1, and positive = 2.
 
-The notebook uses a 70/30 train-test split with `random_state=42`. The classical-model workflow uses TF-IDF features with a maximum of 5,000 features. The label mapping is negative = 0, neutral = 1, positive = 2.
+The recorded split uses 70% for training and 30% for testing with `random_state=42`. The classical models use a TF-IDF representation with a maximum of 5,000 features. BERT also uses a validation split within the training partition.
 
-Please check the dataset's original source and licence before redistributing it separately from this repository.
+Please consult the original dataset source and its terms before redistributing the data independently.
 
-## Models and methods
+## Workflow
 
-### Classical machine-learning models
+1. Load and inspect the labelled headlines.
+2. Normalize text, including selected financial expressions such as currency amounts, percentages, quarter labels, EBITDA, and ROI.
+3. Encode the three sentiment classes and create the train/test split.
+4. Fit TF-IDF features on the training data.
+5. Train and tune classical baselines using five-fold grid search with macro F1 as the search score.
+6. Fine-tune `bert-base-uncased` for three-class classification using class-weighted loss.
+7. Run the pretrained `ProsusAI/finbert` sentiment pipeline.
+8. Evaluate each model and compare the recorded results and confusion matrices.
 
-- **Logistic Regression** — TF-IDF features with grid search over regularisation and solver settings.
-- **Support Vector Machine (SVM)** — TF-IDF features with grid search over kernel and regularisation settings.
-- **Random Forest** — TF-IDF features with grid search over tree and feature-selection settings.
+## Models
 
-### Transformer-based approaches
+| Model | Approach |
+|---|---|
+| Logistic Regression | TF-IDF features, class weighting, five-fold grid search |
+| Support Vector Machine | TF-IDF features, class weighting, five-fold grid search |
+| Random Forest | TF-IDF features, class weighting, five-fold grid search |
+| Fine-tuned BERT | `bert-base-uncased`, three output classes, class-weighted loss |
+| FinBERT | Pretrained `ProsusAI/finbert` sentiment-analysis pipeline |
 
-- **BERT** — `bert-base-uncased` fine-tuned for three-class sequence classification.
-- **FinBERT** — `ProsusAI/finbert` used through a sentiment-analysis pipeline.
+## Recorded results
 
-The notebook contains the implementation and evaluation workflow. The reported figures below are the saved notebook outputs, not a fresh rerun.
-
-## Results recorded in the notebook
-
-The following scores are taken from the notebook's saved evaluation outputs. Precision, recall and F1-score are macro-averaged.
+The table below reproduces the saved comparison table in the notebook. Precision, recall, and F1 are macro-averaged.
 
 | Model | Accuracy | Macro precision | Macro recall | Macro F1 |
 |---|---:|---:|---:|---:|
@@ -56,24 +60,28 @@ The following scores are taken from the notebook's saved evaluation outputs. Pre
 | SVM | 0.7586 | 0.7100 | 0.7249 | 0.7166 |
 | Random Forest | 0.7428 | 0.7193 | 0.6473 | 0.6695 |
 | Fine-tuned BERT | 0.8487 | 0.8238 | 0.8462 | 0.8343 |
-| FinBERT | 0.8989 | 0.8744 | 0.9127 | 0.8916 |
+| FinBERT | **0.8989** | **0.8744** | **0.9127** | **0.8916** |
 
-**Best recorded macro F1-score:** FinBERT (0.8916) in the saved notebook run.
+**Best recorded macro F1:** FinBERT, 0.8916.
 
-These values should be treated as the notebook's recorded experiment results. For a rigorous comparison, rerun all models using the same fixed train/validation/test protocol and document model-specific preprocessing, checkpoint details, and inference settings. In particular, FinBERT is used as a pretrained pipeline in this notebook, whereas BERT is fine-tuned on the training data.
+These are saved notebook results, not a fresh run performed for this README update. The notebook's later prose discussion contains a few numerical statements that do not match the comparison table (notably the Random Forest and fine-tuned BERT F1 values); the table above is used consistently here because it is generated directly from the notebook's metric variables.
 
-## Visualisations and analysis
+### Model performance
 
-The notebook includes:
+![Saved comparison chart for accuracy, macro precision, macro recall, and macro F1](docs/images/model-performance-comparison.png)
 
-- Class distribution inspection
-- Text preprocessing and financial-term normalisation
-- Model training and hyperparameter search for classical baselines
-- Confusion matrices
-- A model-performance comparison chart
-- A written discussion of the results
+### Confusion matrices
 
-Open the notebook: [`notebook/Financial_Sentiment_Analysis.ipynb`](notebook/Financial_Sentiment_Analysis.ipynb).
+The matrices below show the saved test-set predictions for each model. Rows are actual labels and columns are predicted labels.
+
+![Saved confusion matrices for the five sentiment models](docs/images/confusion-matrices.png)
+
+## Interpretation
+
+- The transformer approaches have higher recorded macro F1 than the classical TF-IDF baselines in this experiment.
+- FinBERT has the strongest recorded scores in the comparison table.
+- The negative class is the smallest class in the dataset, so accuracy alone is not sufficient; macro-averaged metrics and per-class confusion patterns are important.
+- These results should not be treated as a definitive benchmark. FinBERT is used as a pretrained inference pipeline, while BERT is fine-tuned on the training partition. Their training and adaptation procedures are therefore different.
 
 ## Repository structure
 
@@ -83,49 +91,59 @@ Financial-Sentiment-Analysis/
 │   └── all-data.csv
 ├── notebook/
 │   └── Financial_Sentiment_Analysis.ipynb
+├── docs/
+│   └── images/
+│       ├── confusion-matrices.png
+│       └── model-performance-comparison.png
 ├── Project_Proposal_Template.pdf
 ├── poster_nlp.pdf
+├── requirements.txt
 ├── Github link
 └── README.md
 ```
 
 ## Getting started
 
-### 1. Clone the repository
+### Requirements
+
+- Python 3.10+ recommended
+- Git
+- Jupyter Notebook
+- PyTorch and Transformers
+
+The repository's `requirements.txt` lists the Python packages used by the notebook. PyTorch installation can vary by operating system and GPU/CUDA setup; use the official [PyTorch installation selector](https://pytorch.org/get-started/locally/) when needed.
+
+### Clone the repository
 
 ```bash
 git clone https://github.com/Tonmoy60/Financial-Sentiment-Analysis.git
 cd Financial-Sentiment-Analysis
 ```
 
-### 2. Create and activate a virtual environment
+### Create and activate a virtual environment
 
-**Windows (PowerShell):**
+Windows PowerShell:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux:**
+macOS or Linux:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Install dependencies
+### Install dependencies
 
 ```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-PyTorch installation can depend on your operating system and whether you plan to use a CUDA-enabled GPU. If the default installation does not match your hardware, follow the official [PyTorch installation selector](https://pytorch.org/get-started/locally/).
-
-### 4. Run the notebook
-
-Start Jupyter:
+### Run the notebook
 
 ```bash
 jupyter notebook
@@ -133,7 +151,7 @@ jupyter notebook
 
 Open `notebook/Financial_Sentiment_Analysis.ipynb` and run the cells in order.
 
-**Important reproducibility note:** The original notebook contains a machine-specific absolute dataset path in one cell. Before running it on another computer, change that path to the repository-relative path:
+**Before running:** The original notebook contains a machine-specific absolute dataset path. Replace it with a repository-relative path such as:
 
 ```python
 df = pd.read_csv(
@@ -143,16 +161,17 @@ df = pd.read_csv(
 )
 ```
 
-The notebook also includes installation commands and saved outputs from its original environment. Use the repository's `requirements.txt` for a clean environment rather than relying on those machine-specific installation cells.
+The notebook also contains installation commands from its original environment. Prefer installing packages in the virtual environment before starting Jupyter.
 
-## Limitations and next steps
+## Limitations and future improvements
 
-- Use a single documented split and evaluation protocol for every model comparison.
-- Add per-class precision, recall and F1-score to show performance on the under-represented negative class.
-- Record the exact preprocessing and checkpoint configuration for each transformer.
-- Remove machine-specific paths and environment-specific notebook output before presenting a clean reproducible run.
-- Consider repeated runs or cross-validation for a more robust estimate of performance.
-- Add a small prediction example showing how a new headline is classified.
+- Standardize the evaluation protocol and report the exact preprocessing and model configuration for every approach.
+- Add per-class precision, recall, and F1 to make performance on the under-represented negative class explicit.
+- Record transformer checkpoint revisions and inference settings for reproducibility.
+- Correct the inconsistent numerical commentary in the notebook so its prose agrees with its metric table and confusion matrices.
+- Remove environment-specific paths and notebook installation cells from a clean reproducibility pass.
+- Consider repeated runs or cross-validation to estimate result variability.
+- Add a small, reproducible prediction example for a new headline.
 
 ## Project materials
 
@@ -162,6 +181,6 @@ The notebook also includes installation commands and saved outputs from its orig
 
 ## Author
 
-**Md Azim Khan** — [GitHub profile](https://github.com/Tonmoy60)
+**Md Azim Khan** | [GitHub profile](https://github.com/Tonmoy60)
 
 This repository is part of my machine-learning and NLP project portfolio.
